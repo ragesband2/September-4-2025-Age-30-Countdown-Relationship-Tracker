@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Age 30 Countdown & Relationship Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .current-date {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #ffeb3b;
+        }
+
+        .countdown {
+            font-size: 2em;
+            font-weight: bold;
+            color: #4caf50;
+            margin: 20px 0;
+        }
+
+        .status {
+            font-size: 1.2em;
+            margin-top: 20px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        main {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .relationships-section {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #ffeb3b;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.1);
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .relationship-type {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .past {
+            background: #f44336;
+        }
+
+        .future {
+            background: #4caf50;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.05);
+        }
+
+        .gallery-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            filter: saturate(1);
+            transition: filter 2s ease-in-out;
+        }
+
+        .gallery-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+            color: white;
+            padding: 10px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .gallery-item:hover .gallery-overlay {
+            opacity: 1;
+        }
+
+        .voice-indicator {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            background: #ffeb3b;
+            border-radius: 50%;
+            margin-right: 10px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 40px;
+            font-size: 0.9em;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+            
+            .countdown {
+                font-size: 1.5em;
+            }
+            
+            main {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎂 Age 30 Countdown & Relationship Tracker 🎂</h1>
+            <div class="current-date" id="currentDate"></div>
+            <div class="countdown" id="countdown"></div>
+            <div class="status" id="status">Loading...</div>
+        </header>
+
+        <main>
+            <div class="relationships-section">
+                <h2 class="section-title">Past Relationships (Before Age 30)</h2>
+                <table id="pastRelationshipsTable">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Past relationships will be populated here -->
+                    </tbody>
+                </table>
+                <p style="text-align: center; color: #ffeb3b;">Click on any row to hear AI voice announcement!</p>
+            </div>
+
+            <div class="relationships-section">
+                <h2 class="section-title">Future Relationships (After Age 30)</h2>
+                <table id="futureRelationshipsTable">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Future relationships will be populated here -->
+                    </tbody>
+                </table>
+                <p style="text-align: center; color: #4caf50;">Open relationships, no marriage, just moving on!</p>
+            </div>
+        </main>
+
+        <div class="relationships-section">
+            <h2 class="section-title">Gallery of Girlfriends</h2>
+            <div class="gallery" id="gallery">
+                <!-- Gallery items will be populated here -->
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2023 Age 30 Countdown Tracker | Born: November 18, 1999</p>
+        </footer>
+    </div>
+
+    <script>
+        // Set target date (November 18, 2029)
+        const targetDate = new Date('November 18, 2029').getTime();
+        
+        // Sample relationship data
+        const pastRelationships = [
+            { date: 'February 14, 2024', name: 'Emma', type: 'Girlfriend', details: 'First Valentine\'s Day' },
+            { date: 'March 8, 2024', name: 'Sophia', type: 'Girlfriend', details: 'International Women\'s Day' },
+            { date: 'April 22, 2024', name: 'Olivia', type: 'Girlfriend', details: 'Earth Day Celebration' },
+            { date: 'May 13, 2024', name: 'Ava', type: 'Girlfriend', details: 'Mother\'s Day Special' },
+            { date: 'June 21, 2024', name: 'Isabella', type: 'Girlfriend', details: 'Summer Solstice' },
+            { date: 'July 4, 2024', name: 'Mia', type: 'Girlfriend', details: 'Independence Day' },
+            { date: 'August 12, 2024', name: 'Charlotte', type: 'Girlfriend', details: 'Summer Vacation' },
+            { date: 'September 23, 2024', name: 'Amelia', type: 'Girlfriend', details: 'Autumn Equinox' },
+            { date: 'October 31, 2024', name: 'Harper', type: 'Girlfriend', details: 'Halloween Party' },
+            { date: 'December 25, 2024', name: 'Evelyn', type: 'Girlfriend', details: 'Christmas Day' }
+        ];
+
+        const futureRelationships = [
+            { date: 'January 1, 2030', name: 'Lily', type: 'Partner', details: 'New Year\'s Day' },
+            { date: 'February 14, 2030', name: 'Zoe', type: 'Partner', details: 'Valentine\'s Day' },
+            { date: 'March 8, 2030', name: 'Chloe', type: 'Partner', details: 'Women\'s Day' },
+            { date: 'April 22, 2030', name: 'Grace', type: 'Partner', details: 'Earth Day' },
+            { date: 'May 13, 2030', name: 'Victoria', type: 'Partner', details: 'Mother\'s Day' },
+            { date: 'June 21, 2030', name: 'Madison', type: 'Partner', details: 'Summer Solstice' },
+            { date: 'July 4, 2030', name: 'Samantha', type: 'Partner', details: 'Independence Day' },
+            { date: 'August 12, 2030', name: 'Elizabeth', type: 'Partner', details: 'Vacation Time' },
+            { date: 'September 23, 2030', name: 'Emily', type: 'Partner', details: 'Equinox' },
+            { date: 'October 31, 2030', name: 'Abigail', type: 'Partner', details: 'Halloween' }
+        ];
+
+        // Gallery images
+        const galleryImages = [
+            'https://picsum.photos/seed/girl1/300/400.jpg',
+            'https://picsum.photos/seed/girl2/300/400.jpg',
+            'https://picsum.photos/seed/girl3/300/400.jpg',
+            'https://picsum.photos/seed/girl4/300/400.jpg',
+            'https://picsum.photos/seed/girl5/300/400.jpg',
+            'https://picsum.photos/seed/girl6/300/400.jpg'
+        ];
+
+        function updateCurrentDate() {
+            const now = new Date();
+            document.getElementById('currentDate').textContent = 
+                `Today: ${now.toLocaleDateString()} ${now.toLocaleTimeString()}`;
+        }
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            if (distance > 0) {
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                document.getElementById('countdown').innerHTML = 
+                    `${days}d ${hours}h ${minutes}m ${seconds}s until Age 30`;
+                
+                document.getElementById('status').textContent = 
+                    "Still collecting experiences before turning 30...";
+            } else {
+                document.getElementById('countdown').innerHTML = 
+                    "🎉 HAPPY 30TH BIRTHDAY! 🎉";
+                
+                document.getElementById('status').textContent = 
+                    "Time to embrace the future with open relationships!";
+            }
+        }
+
+        function populateTable(tableId, data, typeClass) {
+            const tableBody = document.querySelector(`#${tableId} tbody`);
+            tableBody.innerHTML = '';
+
+            data.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.date}</td>
+                    <td>${item.name}</td>
+                    <td><span class="relationship-type ${typeClass}">${item.type}</span></td>
+                    <td>${item.details}</td>
+                `;
+                
+                row.addEventListener('click', () => {
+                    speak(`${item.name}, ${item.type}. Details: ${item.details}`);
+                });
+                
+                tableBody.appendChild(row);
+            });
+        }
+
+        function populateGallery() {
+            const gallery = document.getElementById('gallery');
+            gallery.innerHTML = '';
+
+            galleryImages.forEach((src, index) => {
+                const item = document.createElement('div');
+                item.className = 'gallery-item';
+                item.innerHTML = `
+                    <img src="${src}" alt="Girlfriend ${index + 1}" class="gallery-image" />
+                    <div class="gallery-overlay">Girlfriend ${index + 1}</div>
+                `;
+                
+                item.addEventListener('click', () => {
+                    if (new Date() >= new Date('November 18, 2029')) {
+                        speak(`Meeting Girlfriend ${index + 1} on a beautiful day.`);
+                    }
+                });
+                
+                gallery.appendChild(item);
+            });
+        }
+
+        function applyImageEffects() {
+            const images = document.querySelectorAll('.gallery-image');
+            let hue = 0;
+            
+            setInterval(() => {
+                images.forEach(img => {
+                    img.style.filter = `hue-rotate(${hue}deg) saturate(1.2) brightness(1.1)`;
+                });
+                hue = (hue + 10) % 360;
+            }, 2000);
+        }
+
+        function speak(text) {
+            // Simulate AI voice using Web Speech API
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 1.2;
+                utterance.pitch = 1.1;
+                speechSynthesis.speak(utterance);
+            } else {
+                console.log('AI Voice:', text);
+                alert(`AI Voice: ${text}`);
+            }
+        }
+
+        // Initialize everything
+        function init() {
+            updateCurrentDate();
+            updateCountdown();
+            populateTable('pastRelationshipsTable', pastRelationships, 'past');
+            populateTable('futureRelationshipsTable', futureRelationships, 'future');
+            populateGallery();
+            applyImageEffects();
+
+            // Update every second
+            setInterval(() => {
+                updateCurrentDate();
+                updateCountdown();
+            }, 1000);
+        }
+
+        // Start the application
+        init();
+    </script>
+</body>
+</html>
